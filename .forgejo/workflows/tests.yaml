@@ -10,7 +10,7 @@ jobs:
     runs-on: default
     strategy:
       matrix:
-        python: ["3.9", "3.12", "3.13"]
+        python: ["3.9", "3.11", "3.14"]
     container: python:${{ matrix.python }}
     steps:
       - name: install prerequisites for checkout action
