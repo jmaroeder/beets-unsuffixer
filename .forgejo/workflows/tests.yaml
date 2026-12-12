@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: default
+    strategy:
+      matrix:
+        python: ["3.9", "3.11", "3.14"]
+    container: python:${{ matrix.python }}
+    steps:
+      - name: install prerequisites for checkout action
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends ca-certificates git nodejs
+      - uses: actions/checkout@v4
+      - name: install
+        run: pip install --disable-pip-version-check -e '.[test]'
+      - name: pytest
+        run: pytest -q
