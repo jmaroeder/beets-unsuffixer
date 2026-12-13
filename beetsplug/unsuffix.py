@@ -67,6 +67,7 @@ class UnsuffixPlugin(BeetsPlugin):
 
     def unsuffix_command(self, lib, opts, args):
         changed = 0
+        failed = 0
         for album in lib.albums(args):
             suffix = album_suffix(album.album)
             if suffix is None:
@@ -80,23 +81,30 @@ class UnsuffixPlugin(BeetsPlugin):
                 continue
             ui.print_("\n{}".format(album.album))
             for item, new_title in renames:
-                ui.print_("  {} -> {}".format(item.title, new_title))
+                old_title = item.title
+                if not opts.dry_run and not self._update_item(item, new_title):
+                    failed += 1
+                    continue
+                ui.print_("  {} -> {}".format(old_title, new_title))
                 changed += 1
-                if not opts.dry_run:
-                    self._update_item(item, new_title)
         if opts.dry_run:
             ui.print_(
                 "\n{} track title(s) would change (dry run, nothing written)".format(
                     changed
                 )
             )
+        elif failed:
+            ui.print_("\n{} track title(s) updated, {} failed".format(changed, failed))
         else:
             ui.print_("\n{} track title(s) updated".format(changed))
 
-    def _update_item(self, item, new_title):
+    def _update_item(self, item, new_title) -> bool:
+        old_title = item.title
         try:
             item.title = new_title
             item.write()
             item.store()
+            return True
         except Exception as exc:
-            self._log.warning("failed to update {!r}: {}", item.title, exc)
+            self._log.warning("failed to update {!r}: {}", old_title, exc)
+            return False

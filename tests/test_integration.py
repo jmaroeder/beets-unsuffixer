@@ -9,6 +9,7 @@ catch integration mistakes such as calling write() with the wrong signature.
 
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 from types import SimpleNamespace
@@ -123,11 +124,14 @@ def _reopen():
     return Library(config["library"].as_path(), config["directory"].as_path())
 
 
-def test_real_run_updates_database_and_file_tags(beets_env):
+def test_real_run_updates_database_and_file_tags(beets_env, capsys):
     lib, media = beets_env
     records = _build_library(lib, media)
 
     _run(lib, dry_run=False)
+
+    out = capsys.readouterr().out
+    assert "5 track title(s) updated" in out
 
     fresh = _reopen()
     try:
@@ -171,5 +175,29 @@ def test_second_run_is_idempotent(beets_env):
         for record in records:
             assert fresh.get_item(record["id"]).title == record["expected"]
             assert MediaFile(str(record["path"])).title == record["expected"]
+    finally:
+        fresh._close()
+
+
+def test_failed_write_is_counted_separately(beets_env, capsys):
+    lib, media = beets_env
+    records = _build_library(lib, media)
+    victim = next(record for record in records if record["slug"] == "come_together")
+    os.remove(victim["path"])
+
+    _run(lib, dry_run=False)
+
+    out = capsys.readouterr().out
+    assert "4 track title(s) updated, 1 failed" in out
+    assert "Come Together (2019 mix) ->" not in out
+
+    fresh = _reopen()
+    try:
+        by_slug = {record["slug"]: record for record in records}
+        assert (
+            fresh.get_item(by_slug["come_together"]["id"]).title
+            == "Come Together (2019 mix)"
+        )
+        assert fresh.get_item(by_slug["something"]["id"]).title == "Something"
     finally:
         fresh._close()
