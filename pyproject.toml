@@ -14,6 +14,13 @@ dependencies = ["beets>=2.0"]
 [project.optional-dependencies]
 test = ["pytest"]
 
+[project.urls]
+Repository = "https://github.com/jmaroeder/beets-unsuffixer"
+Issues = "https://github.com/jmaroeder/beets-unsuffixer/issues"
+
 [tool.setuptools.packages.find]
 include = ["beetsplug*"]
 namespaces = true
+
+[tool.semantic_release]
+version_toml = ["pyproject.toml:project.version"]
