@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,7 @@ name = "beets-unsuffixer"
 version = "0.1.0"
 description = "Beets plugin that strips duplicated album-title suffixes from track titles"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.9"
 dependencies = ["beets>=2.0"]
 
