@@ -23,4 +23,5 @@ include = ["beetsplug*"]
 namespaces = true
 
 [tool.semantic_release]
+allow_zero_version = true
 version_toml = ["pyproject.toml:project.version"]
