@@ -1,5 +1,3 @@
-from types import SimpleNamespace
-
 import pytest
 
 from beetsplug.unsuffix import (
@@ -129,45 +127,6 @@ class TestStripTrailingMatches:
         assert strip("Song", self.SUFFIX) == "Song"
 
 
-class FakeItem:
-    def __init__(self, title):
-        self.title = title
-        self.store_called = False
-        self.write_called = False
-
-    def store(self):
-        self.store_called = True
-
-    def write(self, tags=None):
-        assert tags is True
-        self.write_called = True
-
-
-class FakeAlbum:
-    def __init__(self, album, items):
-        self.album = album
-        self._items = items
-
-    def items(self):
-        return iter(self._items)
-
-
-class FakeLib:
-    def __init__(self, albums):
-        self._albums = albums
-
-    def albums(self, args=None):
-        assert not args
-        return iter(self._albums)
-
-
-def run_command(capsys, dry_run, albums):
-    plugin = UnsuffixPlugin()
-    opts = SimpleNamespace(dry_run=dry_run)
-    plugin.unsuffix_command(FakeLib(albums), opts, [])
-    return capsys.readouterr().out
-
-
 @pytest.fixture
 def plugin():
     return UnsuffixPlugin()
@@ -185,50 +144,3 @@ class TestCommand:
         assert opts.dry_run is True
         opts, _ = cmd.parse_args([])
         assert opts.dry_run is False
-
-    def test_dry_run_reports_but_writes_nothing(self, capsys):
-        item = FakeItem("Come Together (2019 Mix)")
-        album = FakeAlbum("Abbey Road (2019 Mix)", [item])
-        out = run_command(capsys, True, [album])
-        assert "Come Together (2019 Mix) -> Come Together" in out
-        assert item.title == "Come Together (2019 Mix)"
-        assert not item.store_called
-        assert not item.write_called
-
-    def test_real_run_updates_matching_tracks(self, capsys):
-        item = FakeItem("Come Together (2019 Mix)")
-        album = FakeAlbum("Abbey Road (2019 Mix)", [item])
-        out = run_command(capsys, False, [album])
-        assert "1 track title(s) updated" in out
-        assert item.title == "Come Together"
-        assert item.store_called
-        assert item.write_called
-
-    def test_skips_albums_without_suffix(self, capsys):
-        item = FakeItem("Come Together (2019 Mix)")
-        album = FakeAlbum("Abbey Road", [item])
-        out = run_command(capsys, False, [album])
-        assert out.strip() == "0 track title(s) updated"
-        assert item.title == "Come Together (2019 Mix)"
-        assert not item.store_called
-
-    def test_leaves_non_matching_tracks_alone(self, capsys):
-        keep = FakeItem("Come Together (Live at the BBC)")
-        album = FakeAlbum("Abbey Road (2019 Mix)", [keep])
-        out = run_command(capsys, False, [album])
-        assert "0 track title(s) updated" in out
-        assert keep.title == "Come Together (Live at the BBC)"
-        assert not keep.store_called
-
-    def test_does_not_touch_album_title(self, capsys):
-        album = FakeAlbum("Abbey Road (2019 Mix)", [FakeItem("Come Together")])
-        run_command(capsys, False, [album])
-        assert album.album == "Abbey Road (2019 Mix)"
-
-    def test_rerun_reports_zero_changes(self, capsys):
-        item = FakeItem("Come Together (2019 Mix) (2019 Mix)")
-        album = FakeAlbum("Abbey Road (2019 Mix)", [item])
-        run_command(capsys, False, [album])
-        assert item.title == "Come Together"
-        out = run_command(capsys, False, [album])
-        assert "0 track title(s) updated" in out

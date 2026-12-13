@@ -96,7 +96,7 @@ class UnsuffixPlugin(BeetsPlugin):
     def _update_item(self, item, new_title):
         try:
             item.title = new_title
-            item.write(tags=True)
+            item.write()
             item.store()
         except Exception as exc:
             self._log.warning("failed to update {!r}: {}", item.title, exc)
