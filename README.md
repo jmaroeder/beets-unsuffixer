@@ -26,6 +26,15 @@ Enable the plugin in your beets config (`~/.config/beets/config.yaml`):
 plugins: unsuffix
 ```
 
+## Optional: strip during import
+
+With `auto` enabled, every album imported with `beet import` gets the same treatment right after it lands in the library: track titles carrying a duplicated copy of the album suffix are stripped and written back through beets' normal import write path. Like other import-time plugins, it respects the importer's `write` setting, so `beet import -W` leaves all tags untouched.
+
+```yaml
+unsuffix:
+  auto: yes
+```
+
 ## The rule
 
 For each album in the library:

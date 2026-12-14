@@ -50,6 +50,23 @@ def strip_trailing_matches(title: str, suffix: str) -> str:
 
 
 class UnsuffixPlugin(BeetsPlugin):
+    def __init__(self):
+        super().__init__()
+        self.config.add({"auto": False})
+        if self.config["auto"]:
+            self.register_listener("album_imported", self.on_album_imported)
+
+    def on_album_imported(self, lib, album):
+        if not ui.should_write():
+            return
+        suffix = album_suffix(album.album)
+        if suffix is None:
+            return
+        for item in album.items():
+            new_title = strip_trailing_matches(item.title, suffix)
+            if new_title != item.title:
+                self._update_item(item, new_title)
+
     def commands(self):
         cmd = ui.Subcommand(
             "unsuffix",
