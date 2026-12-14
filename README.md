@@ -85,3 +85,14 @@ python -m venv .venv
 ```
 
 The test suite is fully offline: it exercises the matching rules and command behavior with synthetic titles and fake library objects.
+
+### Branch protection
+
+`main` is protected by the ruleset in `.github/rulesets/main.json`: the four CI checks (pytest 3.9/3.11/3.14, conventional PR title) must pass before merging, and the write deploy key plus the repository owner may bypass. GitHub rulesets live in repository settings rather than in this repo, so applying or updating them is a deliberate step:
+
+```sh
+scripts/apply-branch-protection.sh        # prompts before changing anything
+scripts/apply-branch-protection.sh --yes  # non-interactive
+```
+
+The script creates or updates the ruleset and then removes the legacy branch protection on `main`; it refuses to remove protection unless the ruleset is active. Safe to re-run.

@@ -1,0 +1,30 @@
+{
+  "name": "protect-main",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/heads/main"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "required_status_checks": [
+          { "context": "pytest (3.9)" },
+          { "context": "pytest (3.11)" },
+          { "context": "pytest (3.14)" },
+          { "context": "conventional PR title" }
+        ],
+        "strict_required_status_checks_policy": true,
+        "do_not_enforce_on_create": false
+      }
+    }
+  ],
+  "bypass_actors": [
+    { "actor_type": "DeployKey", "bypass_mode": "always" },
+    { "actor_type": "User", "actor_id": 1402944, "bypass_mode": "always" }
+  ]
+}
