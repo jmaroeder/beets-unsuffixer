@@ -25,3 +25,6 @@ namespaces = true
 [tool.semantic_release]
 allow_zero_version = true
 version_toml = ["pyproject.toml:project.version"]
+
+[tool.semantic_release.remote]
+ignore_token_for_push = true
