@@ -19,7 +19,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          persist-credentials: false
+          ssh-key: ${{ secrets.DEPLOY_KEY }}
+          persist-credentials: true
       - uses: python-semantic-release/python-semantic-release@v10
         id: release
         with:
