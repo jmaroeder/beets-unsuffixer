@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v0.2.1 (2026-12-14)
+
+### Bug Fixes
+
+- Push release commits over ssh using a deploy key
+  ([#2](https://github.com/jmaroeder/beets-unsuffixer/pull/2),
+  [`24d1c78`](https://github.com/jmaroeder/beets-unsuffixer/commit/24d1c78bbe78d744842b1fdb2fd7b901c5773616))
+
+
 ## v0.2.0 (2026-12-13)
 
 ### Continuous Integration
