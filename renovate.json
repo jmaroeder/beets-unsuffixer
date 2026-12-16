@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "platformAutomerge": true,
+  "automerge": false,
+  "packageRules": [
+    {
+      "description": "Auto-merge minor and patch updates once CI passes",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "groupName": "patch and minor dependency updates"
+    }
+  ]
+}
